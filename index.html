@@ -3,482 +3,449 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>YouTube Sidebar | Simplify Your Viewing Experience</title>
-    <meta name="description" content="Move YouTube's description, comments, related videos, playlist, live chat, and docked panels into a clean tabbed sidebar. Includes A-B loop, Hide Shorts, and keyboard shortcuts.">
+    <title>YouTube Sidebar — Focused, Tabbed Viewing for YouTube</title>
+    <meta name="description" content="Reorganize YouTube's description, comments, related videos, playlist, live chat, and docked panels into a clean tabbed sidebar beside the player. Includes A-B loop, Hide Shorts, custom icons, and plain-key shortcuts.">
     <link rel="icon" type="image/png" href="images/youtubesidebar.png">
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <script>
         tailwind.config = {
-            darkMode: 'class'
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+                    }
+                }
+            }
         };
         try {
             if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                 document.documentElement.classList.add('dark');
-            } else {
-                document.documentElement.classList.remove('dark');
             }
-        } catch (e) {
-            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                document.documentElement.classList.add('dark');
-            }
-        }
+        } catch (e) {}
     </script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-        kbd {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-width: 1.5rem;
-            padding: 0.125rem 0.45rem;
-            border-radius: 0.375rem;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 0.75rem;
-            font-weight: 700;
-            line-height: 1.25;
-        }
-    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased selection:bg-red-200 selection:text-red-900 dark:bg-slate-950 dark:text-slate-200 dark:selection:bg-red-900 dark:selection:text-red-100 transition-colors duration-200">
+<body class="bg-[#fafafa] text-slate-900 antialiased selection:bg-red-200 selection:text-red-900 dark:bg-[#09090b] dark:text-slate-100 dark:selection:bg-red-900/60 dark:selection:text-red-100 transition-colors duration-200">
 
-    <!-- Navbar -->
-    <nav class="bg-white/95 backdrop-blur border-b border-slate-200 py-3.5 sticky top-0 z-40 dark:bg-slate-900/95 dark:border-slate-800 transition-colors duration-200">
-        <div class="max-w-6xl mx-auto px-4 flex justify-between items-center gap-4">
+    <!-- Top Navigation -->
+    <nav class="sticky top-0 z-40 bg-white/80 dark:bg-[#09090b]/80 backdrop-blur-md border-b border-slate-200/80 dark:border-zinc-800/80">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
             <a href="#top" class="flex items-center gap-2.5 shrink-0">
-                <img src="images/youtubesidebar.png" alt="YouTube Sidebar Logo" class="w-8 h-8 object-contain">
-                <span class="text-lg font-bold text-slate-900 dark:text-white">YouTube Sidebar</span>
-                <span class="hidden sm:inline-block text-xs font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300">v4.5.4</span>
+                <img src="images/youtubesidebar.png" alt="YouTube Sidebar logo" class="w-8 h-8 object-contain">
+                <span class="font-bold tracking-tight text-base text-slate-900 dark:text-white">YouTube Sidebar</span>
+                <span class="hidden sm:inline-flex items-center text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200/80 dark:bg-red-950/50 dark:text-red-300 dark:border-red-900/60">v4.5.4</span>
             </a>
 
-            <div class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-400">
+            <div class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600 dark:text-zinc-400">
                 <a href="#features" class="hover:text-slate-900 dark:hover:text-white transition-colors">Features</a>
                 <a href="#screenshots" class="hover:text-slate-900 dark:hover:text-white transition-colors">Screenshots</a>
                 <a href="#shortcuts" class="hover:text-slate-900 dark:hover:text-white transition-colors">Shortcuts</a>
                 <a href="#install" class="hover:text-slate-900 dark:hover:text-white transition-colors">Install</a>
-                <a href="#tech" class="hover:text-slate-900 dark:hover:text-white transition-colors">Architecture</a>
+                <a href="#architecture" class="hover:text-slate-900 dark:hover:text-white transition-colors">Architecture</a>
             </div>
 
-            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-                <button id="theme-toggle" type="button" class="text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 p-2 rounded-xl transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-red-500" aria-label="Toggle theme" title="Toggle theme">
-                    <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
-                    <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 100 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path></svg>
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="theme-toggle" type="button" class="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-zinc-400 dark:hover:text-white dark:hover:bg-zinc-800 transition-colors" aria-label="Toggle color theme" title="Toggle color theme">
+                    <svg id="theme-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+                    <svg id="theme-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 100 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path></svg>
                 </button>
-
-                <a href="https://github.com/Ugwattu/youtubesidebar" target="_blank" rel="noopener noreferrer" class="text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white font-medium text-sm flex items-center gap-2 transition-colors px-2 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
-                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd"></path></svg>
+                <a href="https://github.com/Ugwattu/youtubesidebar" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm font-semibold px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 dark:bg-zinc-900 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800 transition-colors">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd"></path></svg>
                     <span class="hidden sm:inline">GitHub</span>
                 </a>
+                <button id="mobile-menu-btn" type="button" class="md:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 dark:text-zinc-300 dark:hover:bg-zinc-800" aria-label="Open menu">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
             </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#09090b] px-4 py-3 space-y-1 text-sm font-medium">
+            <a href="#features" class="mobile-nav-link block py-2 text-slate-700 dark:text-zinc-300">Features</a>
+            <a href="#screenshots" class="mobile-nav-link block py-2 text-slate-700 dark:text-zinc-300">Screenshots</a>
+            <a href="#shortcuts" class="mobile-nav-link block py-2 text-slate-700 dark:text-zinc-300">Shortcuts</a>
+            <a href="#install" class="mobile-nav-link block py-2 text-slate-700 dark:text-zinc-300">Install</a>
+            <a href="#architecture" class="mobile-nav-link block py-2 text-slate-700 dark:text-zinc-300">Architecture</a>
         </div>
     </nav>
 
     <!-- Hero -->
-    <header id="top" class="bg-white border-b border-slate-200 pt-16 pb-20 text-center dark:bg-slate-900 dark:border-slate-800 transition-colors duration-200">
-        <div class="max-w-4xl mx-auto px-4">
-            <img src="images/youtubesidebar.png" alt="YouTube Sidebar Extension" class="mx-auto w-32 sm:w-40 mb-6 drop-shadow-sm">
-            <div class="inline-flex flex-wrap justify-center gap-2 mb-6">
-                <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">Latest Release v4.5.4</span>
-                <span class="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-900">Zero Data Collection</span>
-                <span class="text-xs font-semibold px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-900">GNU GPL v3.0</span>
-            </div>
-            <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-5">
-                Simplify and Enhance the <span class="text-red-600 dark:text-red-500">YouTube</span> UI
-            </h1>
-            <p class="text-lg md:text-xl text-slate-600 dark:text-slate-400 mb-9 max-w-2xl mx-auto leading-relaxed">
-                Move the description, comments, related videos, playlist, live chat, and docked panels into one clean tabbed sidebar beside the player—plus A-B looping, Hide Shorts, and plain-key shortcuts.
-            </p>
+    <header id="top" class="relative hero-grid border-b border-slate-200/80 dark:border-zinc-800/80 overflow-hidden">
+        <div class="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[42rem] h-[22rem] bg-red-500/10 dark:bg-red-600/15 blur-3xl rounded-full"></div>
 
-            <div class="flex flex-col sm:flex-row justify-center items-center gap-4">
-                <a href="https://addons.mozilla.org/firefox/addon/youtubesidebar/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 bg-[#FF7139] hover:bg-[#E5602A] text-white font-semibold py-3 px-6 rounded-xl shadow-sm transition duration-200 w-full sm:w-auto justify-center">
-                    <img class="w-6 h-6 object-contain" src="images/firefox-logo.png" alt="Firefox Logo">
-                    <span>Get for Firefox (140+)</span>
-                </a>
+        <div class="relative max-w-6xl mx-auto px-4 sm:px-6 pt-14 pb-16 lg:pt-20 lg:pb-24">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                <!-- Left Copy -->
+                <div class="lg:col-span-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-medium text-slate-700 dark:text-zinc-300 shadow-sm mb-6">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span>Open source · GNU GPL v3.0 · Zero data collection</span>
+                    </div>
 
-                <a href="https://github.com/Ugwattu/youtubesidebar/releases" target="_blank" rel="noopener noreferrer" class="group flex items-center gap-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-xl shadow-sm transition duration-200 w-full sm:w-auto justify-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" class="w-6 h-6 shrink-0 text-white">
-                        <path d="M24,12H44.7812a23.9939,23.9939,0,0,0-41.5639.0029L13.6079,30l.0093-.0024A11.9852,11.9852,0,0,1,24,12Z"
-                            fill="currentColor"
-                            class="stroke-blue-600 group-hover:stroke-blue-700 transition-colors duration-150"
-                            stroke-width="2"
-                            stroke-linejoin="round"/>
-                        <path d="M34.3913,30.0029,24.0007,48A23.994,23.994,0,0,0,44.78,12.0031H23.9989l-.0025.0093A11.985,11.985,0,0,1,34.3913,30.0029Z"
-                            fill="currentColor"
-                            class="stroke-blue-600 group-hover:stroke-blue-700 transition-colors duration-150"
-                            stroke-width="2"
-                            stroke-linejoin="round"/>
-                        <path d="M13.6086,30.0031,3.218,12.006A23.994,23.994,0,0,0,24.0025,48L34.3931,30.0042l-.0074.0061A11.9849,11.9849,0,0,1,13.6086,30.0031Z"
-                            fill="currentColor"
-                            class="stroke-blue-600 group-hover:stroke-blue-700 transition-colors duration-150"
-                            stroke-width="2"
-                            stroke-linejoin="round"/>
-                        <circle cx="24" cy="24" r="9.5" fill="currentColor"/>
-                    </svg>
-                    <span>Chrome / Edge / Brave (Releases)</span>
-                </a>
+                    <h1 class="text-4xl sm:text-5xl lg:text-[3.4rem] font-black tracking-tight leading-[1.08] text-slate-900 dark:text-white mb-5">
+                        Watch &amp; read YouTube <span class="text-red-600 dark:text-red-500">without scrolling</span>.
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-slate-600 dark:text-zinc-400 leading-relaxed max-w-xl mx-auto lg:mx-0 mb-8">
+                        Reorganize descriptions, comments, related videos, playlists, live chat, and docked panels into one focused tabbed sidebar beside the player—complete with an A-B looper, Hide Shorts, and plain-key shortcuts.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row justify-center lg:justify-start gap-3">
+                        <a href="https://addons.mozilla.org/firefox/addon/youtubesidebar/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2.5 bg-[#FF7139] hover:bg-[#e5602a] text-white font-semibold px-6 py-3.5 rounded-xl shadow-sm shadow-orange-500/20 transition-all">
+                            <img src="images/firefox-logo.png" alt="Firefox" class="w-5 h-5 object-contain">
+                            <span>Get for Firefox 140+</span>
+                        </a>
+                        <a href="https://github.com/Ugwattu/youtubesidebar/releases" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2.5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-950 font-semibold px-6 py-3.5 rounded-xl shadow-sm transition-all">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            <span>Chrome / Edge / Brave</span>
+                        </a>
+                    </div>
+
+                    <p class="mt-4 text-xs text-slate-500 dark:text-zinc-500">
+                        Firefox Add-ons listed · Chromium MV3 zip on <a href="https://github.com/Ugwattu/youtubesidebar/releases" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-800 dark:hover:text-zinc-300">GitHub Releases</a>
+                    </p>
+                </div>
+
+                <!-- Right Interactive Mini Demo -->
+                <div class="lg:col-span-6">
+                    <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xl shadow-slate-900/10 dark:shadow-black/50 overflow-hidden">
+                        <!-- Fake Browser Top Bar -->
+                        <div class="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-zinc-950 border-b border-slate-200 dark:border-zinc-800">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-red-400"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                            </div>
+                            <span class="text-[11px] font-mono text-slate-500 dark:text-zinc-500">youtube.com/watch — interactive demo</span>
+                            <button id="demo-style-btn" type="button" class="text-[10px] font-semibold px-2 py-0.5 rounded-md border border-slate-300 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800 transition-colors">
+                                Style: YouTube
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-12 min-h-[270px]">
+                            <!-- Video Player Side -->
+                            <div class="col-span-7 p-4 flex flex-col justify-between bg-slate-50 dark:bg-zinc-950/50 border-r border-slate-200 dark:border-zinc-800">
+                                <div class="relative aspect-video rounded-xl overflow-hidden bg-gradient-to-br from-zinc-800 via-zinc-900 to-black flex items-center justify-center">
+                                    <div class="text-center px-3">
+                                        <div class="w-11 h-11 mx-auto mb-2 rounded-full bg-red-600 text-white flex items-center justify-center shadow-lg">
+                                            <svg class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                        </div>
+                                        <div class="text-[11px] font-medium text-zinc-300">Video stays pinned in view</div>
+                                    </div>
+                                    <span id="demo-loop-badge" class="hidden absolute top-2 right-2 text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-red-600 text-white">A–B Loop ON</span>
+                                </div>
+
+                                <!-- Fake Player Progress + A-B Loop -->
+                                <div class="mt-3">
+                                    <div class="relative h-2 bg-slate-300 dark:bg-zinc-700 rounded-full">
+                                        <div id="demo-loop-range" class="absolute top-0 bottom-0 rounded-full bg-red-500 transition-all duration-200" style="left: 18%; right: 32%;"></div>
+                                        <div id="demo-marker-a" class="hidden absolute -top-1 w-2.5 h-4 bg-white border border-slate-400 rounded-sm shadow" style="left: calc(18% - 4px);"></div>
+                                        <div id="demo-marker-b" class="hidden absolute -top-1 w-2.5 h-4 bg-white border border-slate-400 rounded-sm shadow" style="left: calc(68% - 4px);"></div>
+                                    </div>
+                                    <div class="flex items-center justify-between mt-2.5">
+                                        <button id="demo-loop-toggle" type="button" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-red-100 hover:text-red-700 dark:hover:bg-red-950 dark:hover:text-red-300 transition-colors">
+                                            Loop: Off
+                                        </button>
+                                        <button id="demo-dock-btn" type="button" class="text-[11px] font-medium text-blue-600 dark:text-blue-400 hover:underline">
+                                            + Dock Chapters
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Sidebar Tabs Side -->
+                            <div class="col-span-5 flex flex-col bg-white dark:bg-zinc-900">
+                                <div id="demo-tab-bar" class="flex flex-wrap gap-1 p-2 border-b border-slate-200 dark:border-zinc-800">
+                                    <button type="button" data-demo-tab="related" class="demo-tab text-[10px] font-semibold px-2 py-1 rounded-lg bg-red-600 text-white transition-colors">Related</button>
+                                    <button type="button" data-demo-tab="info" class="demo-tab text-[10px] font-semibold px-2 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 transition-colors">Info</button>
+                                    <button type="button" data-demo-tab="comments" class="demo-tab text-[10px] font-semibold px-2 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 transition-colors">Chat</button>
+                                    <button id="demo-chapters-tab" type="button" data-demo-tab="chapters" class="demo-tab hidden text-[10px] font-semibold px-2 py-1 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 transition-colors">Chapters ×</button>
+                                </div>
+                                <div id="demo-tab-body" class="p-3 text-xs text-slate-600 dark:text-zinc-300 space-y-2.5 flex-1">
+                                    <!-- Filled by JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <p class="mt-4 text-xs text-slate-500 dark:text-slate-400">
-                Works on Firefox 140+ (listed on AMO) and Chrome, Edge &amp; Brave via GitHub Releases zip.
-            </p>
+
+            <!-- Metrics Strip -->
+            <div class="mt-14 pt-8 border-t border-slate-200/80 dark:border-zinc-800/80 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+                <div>
+                    <div class="text-2xl font-extrabold font-mono text-slate-900 dark:text-white">v4.5.4</div>
+                    <div class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">Latest release</div>
+                </div>
+                <div>
+                    <div class="text-2xl font-extrabold font-mono text-slate-900 dark:text-white">5 + 3</div>
+                    <div class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">Core &amp; docked panel tabs</div>
+                </div>
+                <div>
+                    <div class="text-2xl font-extrabold font-mono text-slate-900 dark:text-white">14</div>
+                    <div class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">Plain-key shortcuts</div>
+                </div>
+                <div>
+                    <div class="text-2xl font-extrabold font-mono text-emerald-600 dark:text-emerald-400">0 B</div>
+                    <div class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">Data collected or sent</div>
+                </div>
+            </div>
         </div>
     </header>
 
-    <!-- Features -->
-    <section id="features" class="max-w-6xl mx-auto px-4 py-20">
-        <div class="text-center max-w-2xl mx-auto mb-14">
-            <h2 class="text-3xl font-extrabold text-slate-900 dark:text-white mb-3">Key Features</h2>
-            <p class="text-slate-600 dark:text-slate-400">Everything you need beside the video—without scrolling away from playback or sacrificing privacy.</p>
+    <!-- Bento Features -->
+    <section id="features" class="max-w-6xl mx-auto px-4 sm:px-6 py-20">
+        <div class="max-w-2xl mb-12">
+            <span class="text-xs font-mono font-semibold uppercase tracking-widest text-red-600 dark:text-red-400">Features</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-2">Everything beside the player, nothing in your way.</h2>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div class="bg-white p-7 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md dark:bg-slate-900 dark:border-slate-800 dark:shadow-none transition-all duration-200">
-                <div class="w-11 h-11 bg-red-100 text-red-600 dark:bg-red-950 dark:text-red-400 rounded-xl flex items-center justify-center mb-5 text-xl">📑</div>
-                <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Tabbed Sidebar Layout</h3>
-                <p class="text-sm text-slate-600 dark:text-slate-400 mb-4">Keeps the video and sidebar fitted to your window with no page scrolling on watch pages. Home, Search, and Channels scroll normally.</p>
-                <ul class="text-sm text-slate-600 dark:text-slate-400 space-y-1.5">
-                    <li>• <strong class="text-slate-800 dark:text-slate-200">Info:</strong> Description &amp; metadata</li>
-                    <li>• <strong class="text-slate-800 dark:text-slate-200">Comments:</strong> Read &amp; reply in place</li>
-                    <li>• <strong class="text-slate-800 dark:text-slate-200">Related:</strong> Recommended videos</li>
-                    <li>• <strong class="text-slate-800 dark:text-slate-200">Chat &amp; List:</strong> Live streams &amp; playlists</li>
-                </ul>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+            <!-- Large card 1 -->
+            <div class="md:col-span-7 bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 p-7 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="w-10 h-10 rounded-xl bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400 flex items-center justify-center text-lg mb-5">📑</div>
+                    <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Tabbed Sidebar with Zero Page Scroll</h3>
+                    <p class="text-sm text-slate-600 dark:text-zinc-400 leading-relaxed max-w-lg">
+                        On watch pages, YouTube's video and sidebar stay locked neatly inside your window. Home, Search, and Channels keep scrolling normally.
+                    </p>
+                </div>
+                <div class="mt-6 flex flex-wrap gap-2">
+                    <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200">Info / Description</span>
+                    <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200">Comments</span>
+                    <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200">Related Videos</span>
+                    <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200">Live Chat</span>
+                    <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200">Playlist</span>
+                </div>
             </div>
 
-            <div class="bg-white p-7 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md dark:bg-slate-900 dark:border-slate-800 dark:shadow-none transition-all duration-200">
-                <div class="w-11 h-11 bg-amber-100 text-amber-600 dark:bg-amber-950 dark:text-amber-400 rounded-xl flex items-center justify-center mb-5 text-xl">📌</div>
-                <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Temporary Docked Panels</h3>
-                <p class="text-sm text-slate-600 dark:text-slate-400 mb-4">Nothing is opened unprompted. When you open one of YouTube's built-in panels, it docks neatly into the sidebar as an extra tab.</p>
-                <ul class="text-sm text-slate-600 dark:text-slate-400 space-y-1.5">
-                    <li>• <strong class="text-slate-800 dark:text-slate-200">Chapters:</strong> “In this video” panel</li>
-                    <li>• <strong class="text-slate-800 dark:text-slate-200">Transcript:</strong> Includes its search box</li>
-                    <li>• <strong class="text-slate-800 dark:text-slate-200">Ask / Gemini:</strong> Auto-closes when dismissed</li>
-                </ul>
+            <!-- Card 2 -->
+            <div class="md:col-span-5 bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 p-7 shadow-sm">
+                <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg mb-5">📌</div>
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Temporary Docked Panels</h3>
+                <p class="text-sm text-slate-600 dark:text-zinc-400 leading-relaxed mb-4">
+                    When you open YouTube's own panels—<strong>Chapters</strong>, <strong>Transcript</strong> (with its search box), or <strong>Ask / Gemini</strong>—they dock right into the tab bar instead of pushing it down, and vanish when closed.
+                </p>
             </div>
 
-            <div class="bg-white p-7 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md dark:bg-slate-900 dark:border-slate-800 dark:shadow-none transition-all duration-200">
-                <div class="w-11 h-11 bg-blue-100 text-blue-600 dark:bg-blue-950 dark:text-blue-400 rounded-xl flex items-center justify-center mb-5 text-xl">🔁</div>
-                <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Advanced A-B Video Looper</h3>
-                <p class="text-sm text-slate-600 dark:text-slate-400 mb-4">Integrated right into the YouTube player controls and works independently of the sidebar toggle.</p>
-                <ul class="text-sm text-slate-600 dark:text-slate-400 space-y-1.5">
-                    <li>• <strong class="text-slate-800 dark:text-slate-200">Draggable Markers:</strong> Set A &amp; B on the progress bar</li>
-                    <li>• <strong class="text-slate-800 dark:text-slate-200">Tall / 4:3 Handling:</strong> Capped at 75% viewport height so controls stay visible</li>
-                </ul>
+            <!-- Card 3 -->
+            <div class="md:col-span-5 bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 p-7 shadow-sm">
+                <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center text-lg mb-5">🔁</div>
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">A-B Video Looper</h3>
+                <p class="text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                    Dedicated loop button in the player controls plus two draggable progress-bar markers. Works even when the sidebar is toggled off. Tall and 4:3 videos are capped at 75% viewport height so controls remain visible.
+                </p>
             </div>
 
-            <div class="bg-white p-7 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md dark:bg-slate-900 dark:border-slate-800 dark:shadow-none transition-all duration-200">
-                <div class="w-11 h-11 bg-purple-100 text-purple-600 dark:bg-purple-950 dark:text-purple-400 rounded-xl flex items-center justify-center mb-5 text-xl">🎨</div>
-                <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Custom Icons &amp; Styles</h3>
-                <p class="text-sm text-slate-600 dark:text-slate-400 mb-4">Tailor the tab bar directly from the toolbar popup with instant live updates across open YouTube tabs.</p>
-                <ul class="text-sm text-slate-600 dark:text-slate-400 space-y-1.5">
-                    <li>• <strong class="text-slate-800 dark:text-slate-200">Pick Your Icons:</strong> 4 icon choices per tab</li>
-                    <li>• <strong class="text-slate-800 dark:text-slate-200">Display Mode:</strong> Text, icon, or both</li>
-                    <li>• <strong class="text-slate-800 dark:text-slate-200">Button Styles:</strong> YouTube-style or Simple</li>
-                </ul>
+            <!-- Large card 4 -->
+            <div class="md:col-span-7 bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 p-7 shadow-sm">
+                <div class="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center text-lg mb-5">🎨</div>
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Custom Tab Icons, Display Modes &amp; Themes</h3>
+                <p class="text-sm text-slate-600 dark:text-zinc-400 leading-relaxed mb-5">
+                    Pick your default tab, choose from <strong>4 icon variants per tab</strong>, show text, icons, or both, and switch between YouTube-style or Simple button themes. Changes apply immediately to every open YouTube tab.
+                </p>
+                <div class="grid grid-cols-3 gap-3 text-xs font-medium text-center">
+                    <div class="rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 py-2.5 px-2">4 Icons / Tab</div>
+                    <div class="rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 py-2.5 px-2">Text · Icon · Both</div>
+                    <div class="rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 py-2.5 px-2">YouTube / Simple</div>
+                </div>
             </div>
 
-            <div class="bg-white p-7 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md dark:bg-slate-900 dark:border-slate-800 dark:shadow-none transition-all duration-200">
-                <div class="w-11 h-11 bg-rose-100 text-rose-600 dark:bg-rose-950 dark:text-rose-400 rounded-xl flex items-center justify-center mb-5 text-xl">🚫</div>
-                <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Hide YouTube Shorts</h3>
-                <p class="text-sm text-slate-600 dark:text-slate-400 mb-4">Flip one switch in the popup to remove Shorts clutter across the entire site whenever you want deeper focus.</p>
-                <ul class="text-sm text-slate-600 dark:text-slate-400 space-y-1.5">
-                    <li>• Clears Shorts from the sidebar menu &amp; Home</li>
-                    <li>• Hides Shorts in search, channels &amp; related feeds</li>
-                </ul>
+            <!-- Card 5 -->
+            <div class="md:col-span-6 bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 p-7 shadow-sm">
+                <div class="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center text-lg mb-5">🚫</div>
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">One-Click Hide Shorts</h3>
+                <p class="text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                    Flip a switch in the toolbar popup to strip Shorts from the left menu, Home feed, search results, channel pages, and related videos whenever you want fewer distractions.
+                </p>
             </div>
 
-            <div class="bg-white p-7 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md dark:bg-slate-900 dark:border-slate-800 dark:shadow-none transition-all duration-200">
-                <div class="w-11 h-11 bg-emerald-100 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400 rounded-xl flex items-center justify-center mb-5 text-xl">🔒</div>
-                <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Private by Design</h3>
-                <p class="text-sm text-slate-600 dark:text-slate-400 mb-4">No analytics, no tracking, and zero external network requests. Runs exclusively on <code class="text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">youtube.com</code>.</p>
-                <ul class="text-sm text-slate-600 dark:text-slate-400 space-y-1.5">
-                    <li>• <strong class="text-slate-800 dark:text-slate-200">Local Storage:</strong> Preferences stay in <code class="text-xs bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded">storage.local</code></li>
-                    <li>• <strong class="text-slate-800 dark:text-slate-200">AMO Declared:</strong> <code class="text-xs bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded">data_collection_permissions: none</code></li>
-                </ul>
+            <!-- Card 6 -->
+            <div class="md:col-span-6 bg-white dark:bg-zinc-900 rounded-2xl border border-emerald-200/80 dark:border-emerald-900/60 p-7 shadow-sm">
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg mb-5">🔒</div>
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Private &amp; Local-Only</h3>
+                <p class="text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                    No analytics, no tracking, and zero external network requests. Preferences stay in <code class="font-mono text-xs bg-slate-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">storage.local</code>, and the Firefox manifest explicitly declares <code class="font-mono text-xs bg-slate-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">data_collection_permissions: none</code>.
+                </p>
             </div>
         </div>
     </section>
 
-    <!-- Screenshots Gallery -->
-    <section id="screenshots" class="bg-slate-100 border-y border-slate-200 py-20 dark:bg-slate-900/50 dark:border-slate-800 transition-colors duration-200">
-        <div class="max-w-6xl mx-auto px-4">
+    <!-- Screenshots -->
+    <section id="screenshots" class="bg-slate-100/80 dark:bg-zinc-950 border-y border-slate-200/80 dark:border-zinc-800/80 py-20">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
                 <div>
-                    <h2 class="text-3xl font-extrabold text-slate-900 dark:text-white mb-2">Screenshots</h2>
-                    <p class="text-slate-600 dark:text-slate-400">Click any preview to inspect it up close.</p>
+                    <span class="text-xs font-mono font-semibold uppercase tracking-widest text-red-600 dark:text-red-400">Preview</span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-2">See It in Action</h2>
                 </div>
                 <div class="flex flex-wrap gap-2" role="tablist" aria-label="Filter screenshots">
-                    <button type="button" data-filter="all" class="shot-filter px-3.5 py-1.5 rounded-full text-sm font-semibold bg-red-600 text-white transition-colors">All (9)</button>
-                    <button type="button" data-filter="tabs" class="shot-filter px-3.5 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 dark:hover:bg-slate-700 transition-colors">Sidebar Tabs</button>
-                    <button type="button" data-filter="controls" class="shot-filter px-3.5 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 dark:hover:bg-slate-700 transition-colors">Player &amp; Shortcuts</button>
-                    <button type="button" data-filter="settings" class="shot-filter px-3.5 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 dark:hover:bg-slate-700 transition-colors">Settings</button>
+                    <button type="button" data-filter="all" class="shot-filter px-3.5 py-1.5 rounded-full text-xs font-semibold bg-red-600 text-white transition-colors">All (9)</button>
+                    <button type="button" data-filter="tabs" class="shot-filter px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors">Sidebar Tabs</button>
+                    <button type="button" data-filter="controls" class="shot-filter px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors">Player &amp; Shortcuts</button>
+                    <button type="button" data-filter="settings" class="shot-filter px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors">Settings</button>
                 </div>
             </div>
 
-            <div id="screenshot-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                <!-- Populated by script -->
-            </div>
+            <div id="screenshot-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
         </div>
     </section>
 
-    <!-- Keyboard Shortcuts -->
-    <section id="shortcuts" class="max-w-5xl mx-auto px-4 py-20">
+    <!-- Interactive Keyboard Shortcuts -->
+    <section id="shortcuts" class="max-w-5xl mx-auto px-4 sm:px-6 py-20">
         <div class="text-center max-w-2xl mx-auto mb-10">
-            <h2 class="text-3xl font-extrabold text-slate-900 dark:text-white mb-3">Keyboard Shortcuts</h2>
-            <p class="text-slate-600 dark:text-slate-400">Plain keys only—never touches Ctrl/Alt/Cmd/Shift combos, never fires while typing, and avoids YouTube's built-in player keys and Firefox quick find.</p>
+            <span class="text-xs font-mono font-semibold uppercase tracking-widest text-red-600 dark:text-red-400">Keyboard</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-2 mb-3">Plain-Key Shortcuts</h2>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-zinc-400">Never touches Ctrl/Alt/Cmd/Shift combos, never fires while typing, and avoids YouTube's built-in keys and Firefox quick find.</p>
         </div>
 
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
-            <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200 dark:divide-slate-800">
-                <div class="p-6">
-                    <h3 class="text-sm font-bold uppercase tracking-wider text-red-600 dark:text-red-400 mb-4">Navigation (Press G, then…)</h3>
-                    <div class="space-y-3 text-sm">
-                        <div class="flex items-center justify-between gap-4"><span class="text-slate-700 dark:text-slate-300">Home</span><span class="flex items-center gap-1"><kbd class="bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700">G</kbd><span class="text-slate-400 text-xs">then</span><kbd class="bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700">H</kbd></span></div>
-                        <div class="flex items-center justify-between gap-4"><span class="text-slate-700 dark:text-slate-300">Subscriptions</span><span class="flex items-center gap-1"><kbd class="bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700">G</kbd><span class="text-slate-400 text-xs">then</span><kbd class="bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700">S</kbd></span></div>
-                        <div class="flex items-center justify-between gap-4"><span class="text-slate-700 dark:text-slate-300">History</span><span class="flex items-center gap-1"><kbd class="bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700">G</kbd><span class="text-slate-400 text-xs">then</span><kbd class="bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700">Y</kbd></span></div>
-                        <div class="flex items-center justify-between gap-4"><span class="text-slate-700 dark:text-slate-300">Playlists</span><span class="flex items-center gap-1"><kbd class="bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700">G</kbd><span class="text-slate-400 text-xs">then</span><kbd class="bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700">P</kbd></span></div>
-                        <div class="flex items-center justify-between gap-4"><span class="text-slate-700 dark:text-slate-300">Watch later</span><span class="flex items-center gap-1"><kbd class="bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700">G</kbd><span class="text-slate-400 text-xs">then</span><kbd class="bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700">W</kbd></span></div>
-                        <div class="flex items-center justify-between gap-4"><span class="text-slate-700 dark:text-slate-300">Liked videos</span><span class="flex items-center gap-1"><kbd class="bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700">G</kbd><span class="text-slate-400 text-xs">then</span><kbd class="bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700">L</kbd></span></div>
-                        <div class="flex items-center justify-between gap-4"><span class="text-slate-700 dark:text-slate-300">You</span><span class="flex items-center gap-1"><kbd class="bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700">G</kbd><span class="text-slate-400 text-xs">then</span><kbd class="bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700">U</kbd></span></div>
-                        <div class="flex items-center justify-between gap-4"><span class="text-slate-700 dark:text-slate-300">Focus search box</span><span class="flex items-center gap-1"><kbd class="bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700">G</kbd><span class="text-slate-400 text-xs">then</span><kbd class="bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700">Q</kbd></span></div>
-                    </div>
-                </div>
-                <div class="p-6">
-                    <h3 class="text-sm font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-4">Sidebar &amp; A-B Loop</h3>
-                    <div class="space-y-3 text-sm">
-                        <div class="flex items-center justify-between gap-4"><span class="text-slate-700 dark:text-slate-300">Next / previous sidebar tab</span><span class="flex items-center gap-1"><kbd class="bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700">]</kbd><span class="text-slate-400 text-xs">/</span><kbd class="bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700">[</kbd></span></div>
-                        <div class="flex items-center justify-between gap-4"><span class="text-slate-700 dark:text-slate-300">Toggle loop on / off</span><span class="flex items-center gap-1"><kbd class="bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700">\</kbd><span class="text-slate-400 text-xs">/</span><kbd class="bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700">R</kbd></span></div>
-                        <div class="flex items-center justify-between gap-4"><span class="text-slate-700 dark:text-slate-300">Set loop start / end at current time</span><span class="flex items-center gap-1"><kbd class="bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700">A</kbd><span class="text-slate-400 text-xs">/</span><kbd class="bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700">B</kbd></span></div>
-                        <div class="flex items-center justify-between gap-4"><span class="text-slate-700 dark:text-slate-300">Clear the A-B loop range</span><kbd class="bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700">X</kbd></div>
-                        <div class="flex items-center justify-between gap-4"><span class="text-slate-700 dark:text-slate-300">Scroll open sidebar tab down / up</span><span class="flex items-center gap-1"><kbd class="bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700">D</kbd><span class="text-slate-400 text-xs">/</span><kbd class="bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700">U</kbd></span></div>
-                        <div class="flex items-center justify-between gap-4"><span class="text-slate-700 dark:text-slate-300">Leave search or cancel G sequence</span><kbd class="bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700">Esc</kbd></div>
-                    </div>
-                    <p class="mt-5 text-xs text-slate-500 dark:text-slate-400">Tip: Can be toggled off anytime in the toolbar popup. Keyboard scrolling speed (Smooth / Normal) is configurable under Advanced settings.</p>
-                </div>
+        <div class="flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center mb-5">
+            <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-sc-cat="all" class="sc-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-zinc-950 transition-colors">All</button>
+                <button type="button" data-sc-cat="nav" class="sc-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 border border-slate-200 dark:border-zinc-800 transition-colors">Navigation</button>
+                <button type="button" data-sc-cat="sidebar" class="sc-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 border border-slate-200 dark:border-zinc-800 transition-colors">Sidebar</button>
+                <button type="button" data-sc-cat="loop" class="sc-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 border border-slate-200 dark:border-zinc-800 transition-colors">A-B Loop</button>
             </div>
+            <input id="shortcut-search" type="search" placeholder="Filter shortcuts (e.g. loop, history)…" class="sm:w-64 px-3.5 py-2 rounded-xl text-sm bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-red-500">
+        </div>
+
+        <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 overflow-hidden shadow-sm">
+            <div id="shortcut-list" class="divide-y divide-slate-100 dark:divide-zinc-800/80"></div>
         </div>
     </section>
 
-    <!-- Install Guide -->
-    <section id="install" class="bg-slate-100 border-y border-slate-200 py-20 dark:bg-slate-900/50 dark:border-slate-800 transition-colors duration-200">
-        <div class="max-w-4xl mx-auto px-4">
-            <h2 class="text-3xl font-extrabold text-center mb-8 text-slate-900 dark:text-white">How to Install</h2>
+    <!-- Install & FAQ -->
+    <section id="install" class="bg-slate-100/80 dark:bg-zinc-950 border-y border-slate-200/80 dark:border-zinc-800/80 py-20">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6">
+            <div class="text-center mb-8">
+                <span class="text-xs font-mono font-semibold uppercase tracking-widest text-red-600 dark:text-red-400">Get Started</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-2">Install YouTube Sidebar</h2>
+            </div>
 
             <div class="flex justify-center gap-2 mb-6" role="tablist">
                 <button type="button" data-browser="firefox" class="install-tab px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#FF7139] text-white transition-colors">Firefox (140+)</button>
-                <button type="button" data-browser="chrome" class="install-tab px-5 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 transition-colors">Chrome / Edge / Brave</button>
+                <button type="button" data-browser="chrome" class="install-tab px-5 py-2.5 rounded-xl text-sm font-semibold bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700 transition-colors">Chrome / Edge / Brave</button>
             </div>
 
-            <div id="install-firefox" class="bg-white dark:bg-slate-900 p-7 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-                <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-3">Recommended: Firefox Add-ons</h3>
-                <ol class="list-decimal list-inside space-y-2 text-sm text-slate-700 dark:text-slate-300 mb-5">
-                    <li>Open the <a href="https://addons.mozilla.org/firefox/addon/youtubesidebar/" target="_blank" rel="noopener noreferrer" class="text-red-600 dark:text-red-400 font-medium hover:underline">YouTube Sidebar listing on addons.mozilla.org</a>.</li>
-                    <li>Click <strong>Add to Firefox</strong> and accept the YouTube-only permissions.</li>
-                    <li>Reload any open YouTube tab and click the toolbar icon to customize tabs, icons, or shortcuts.</li>
+            <div id="install-firefox" class="bg-white dark:bg-zinc-900 p-7 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-sm mb-10">
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-3">Install from Firefox Add-ons</h3>
+                <ol class="list-decimal list-inside space-y-2.5 text-sm text-slate-700 dark:text-zinc-300 mb-5">
+                    <li>Open the <a href="https://addons.mozilla.org/firefox/addon/youtubesidebar/" target="_blank" rel="noopener noreferrer" class="text-[#FF7139] font-semibold hover:underline">YouTube Sidebar AMO listing</a>.</li>
+                    <li>Click <strong>Add to Firefox</strong> and grant the YouTube-only permission.</li>
+                    <li>Reload any open YouTube tab and click the toolbar icon to pick your default tab, icons, or shortcuts.</li>
                 </ol>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Signed <code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">.xpi</code> builds are also attached to each <a href="https://github.com/Ugwattu/youtubesidebar/releases" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-800 dark:hover:text-slate-200">GitHub Release</a>.</p>
+                <p class="text-xs text-slate-500 dark:text-zinc-400">Signed <code class="font-mono bg-slate-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">.xpi</code> files are also attached to every <a href="https://github.com/Ugwattu/youtubesidebar/releases" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-900 dark:hover:text-white">GitHub Release</a>.</p>
             </div>
 
-            <div id="install-chrome" class="hidden bg-white dark:bg-slate-900 p-7 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div id="install-chrome" class="hidden bg-white dark:bg-zinc-900 p-7 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-sm mb-10">
                 <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-3">Manual Install from GitHub Releases</h3>
-                <ol class="list-decimal list-inside space-y-2 text-sm text-slate-700 dark:text-slate-300 mb-5">
-                    <li>Download <code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">youtube-sidebar-chrome-4.5.4.zip</code> from the <a href="https://github.com/Ugwattu/youtubesidebar/releases" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 font-medium hover:underline">GitHub Releases page</a> and unzip it.</li>
-                    <li>Open <code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">chrome://extensions</code> (or <code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">edge://extensions</code> / <code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">brave://extensions</code>).</li>
-                    <li>Enable <strong>Developer mode</strong> in the top-right corner.</li>
-                    <li>Click <strong>Load unpacked</strong> and select the unzipped folder containing <code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">manifest.json</code>.</li>
+                <ol class="list-decimal list-inside space-y-2.5 text-sm text-slate-700 dark:text-zinc-300 mb-5">
+                    <li>Download <code class="font-mono bg-slate-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">youtube-sidebar-chrome-4.5.4.zip</code> from <a href="https://github.com/Ugwattu/youtubesidebar/releases" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 font-semibold hover:underline">GitHub Releases</a> and unzip it.</li>
+                    <li>Open <code class="font-mono bg-slate-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">chrome://extensions</code> (or <code class="font-mono bg-slate-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">edge://extensions</code> / <code class="font-mono bg-slate-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">brave://extensions</code>).</li>
+                    <li>Toggle on <strong>Developer mode</strong> in the top-right corner.</li>
+                    <li>Click <strong>Load unpacked</strong> and select the unzipped folder containing <code class="font-mono bg-slate-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">manifest.json</code>.</li>
                 </ol>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Building from source? Run <code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">python3 scripts/build.py</code> after cloning the repo.</p>
+                <p class="text-xs text-slate-500 dark:text-zinc-400">Works on desktop Chrome, Edge, and Brave using Manifest V3.</p>
+            </div>
+
+            <!-- FAQ Accordion -->
+            <div class="space-y-3">
+                <details class="group bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 px-5 py-4">
+                    <summary class="flex items-center justify-between gap-4 cursor-pointer font-semibold text-sm text-slate-900 dark:text-white">
+                        <span>Why are Chat or List tabs missing on some videos?</span>
+                        <svg class="faq-chev w-4 h-4 text-slate-400 transition-transform shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                    </summary>
+                    <p class="mt-3 text-sm text-slate-600 dark:text-zinc-400"><strong>Chat</strong> only appears on live streams and premieres, and <strong>List</strong> only appears while playing a playlist. <strong>Related</strong> and <strong>Comments</strong> are always available on standard watch pages.</p>
+                </details>
+                <details class="group bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 px-5 py-4">
+                    <summary class="flex items-center justify-between gap-4 cursor-pointer font-semibold text-sm text-slate-900 dark:text-white">
+                        <span>Does it work on YouTube Music, Studio, or mobile?</span>
+                        <svg class="faq-chev w-4 h-4 text-slate-400 transition-transform shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                    </summary>
+                    <p class="mt-3 text-sm text-slate-600 dark:text-zinc-400">No—it intentionally runs only on <code class="font-mono text-xs">www.youtube.com</code> and <code class="font-mono text-xs">youtube.com</code> desktop watch pages.</p>
+                </details>
+                <details class="group bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 px-5 py-4">
+                    <summary class="flex items-center justify-between gap-4 cursor-pointer font-semibold text-sm text-slate-900 dark:text-white">
+                        <span>Where are my settings stored?</span>
+                        <svg class="faq-chev w-4 h-4 text-slate-400 transition-transform shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                    </summary>
+                    <p class="mt-3 text-sm text-slate-600 dark:text-zinc-400">Everything stays inside your browser via <code class="font-mono text-xs">storage.local</code>. No accounts, no cloud sync, and no outbound network requests.</p>
+                </details>
             </div>
         </div>
     </section>
 
-    <!-- Technical Overview -->
-    <section id="tech" class="max-w-5xl mx-auto px-4 py-20">
-        <h2 class="text-3xl font-extrabold mb-8 text-center text-slate-900 dark:text-white">Technical Overview</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 font-mono text-sm">
-            <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
-                <span class="text-blue-600 dark:text-blue-400 font-bold block mb-2">Dual-Manifest Architecture</span>
-                <p class="text-slate-600 dark:text-slate-300 font-sans">One shared codebase targeting <strong>Manifest V3</strong> (<code class="font-mono text-xs">manifest.chrome.json</code>) for Chrome/Edge/Brave and <strong>Manifest V2</strong> (<code class="font-mono text-xs">manifest.json</code>) for Firefox 140+.</p>
+    <!-- Technical Architecture -->
+    <section id="architecture" class="max-w-5xl mx-auto px-4 sm:px-6 py-20">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+            <span class="text-xs font-mono font-semibold uppercase tracking-widest text-red-600 dark:text-red-400">Under the Hood</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-2">Clean Dual-Manifest Architecture</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div class="bg-white dark:bg-zinc-900 p-6 rounded-2xl border border-slate-200 dark:border-zinc-800">
+                <div class="text-xs font-mono font-semibold text-blue-600 dark:text-blue-400 mb-2">MANIFESTS</div>
+                <p class="text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
+                    Shared codebase targeting <strong>Manifest V3</strong> (<code class="font-mono text-xs">manifest.chrome.json</code>) for Chrome/Edge/Brave and <strong>Manifest V2</strong> (<code class="font-mono text-xs">manifest.json</code>) for Firefox 140+.
+                </p>
             </div>
-            <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
-                <span class="text-emerald-600 dark:text-emerald-400 font-bold block mb-2">Content Scripts</span>
-                <p class="text-slate-600 dark:text-slate-300 font-sans"><code class="font-mono text-xs">chrome.js</code> handles sidebar tabs, docked panels, scroll lock, and A-B loop; <code class="font-mono text-xs">shortcuts.js</code> powers plain-key navigation; <code class="font-mono text-xs">icons.js</code> provides custom tab icons.</p>
+            <div class="bg-white dark:bg-zinc-900 p-6 rounded-2xl border border-slate-200 dark:border-zinc-800">
+                <div class="text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400 mb-2">CONTENT SCRIPTS</div>
+                <p class="text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
+                    <code class="font-mono text-xs">chrome.js</code> powers the sidebar, docked panels, scroll lock, and A-B loop; <code class="font-mono text-xs">shortcuts.js</code> handles keys; <code class="font-mono text-xs">icons.js</code> drives custom tab icons.
+                </p>
             </div>
-            <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
-                <span class="text-purple-600 dark:text-purple-400 font-bold block mb-2">Background &amp; Popup UI</span>
-                <p class="text-slate-600 dark:text-slate-300 font-sans"><code class="font-mono text-xs">background.js</code> manages toolbar-icon state across MV2/MV3; <code class="font-mono text-xs">menu.html</code> &amp; <code class="font-mono text-xs">vmenu.js</code> drive settings; <code class="font-mono text-xs">onboarding.html</code> provides the first-run tour.</p>
+            <div class="bg-white dark:bg-zinc-900 p-6 rounded-2xl border border-slate-200 dark:border-zinc-800">
+                <div class="text-xs font-mono font-semibold text-purple-600 dark:text-purple-400 mb-2">POPUP &amp; BACKGROUND</div>
+                <p class="text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
+                    <code class="font-mono text-xs">background.js</code> manages toolbar-icon state across MV2/MV3; <code class="font-mono text-xs">menu.html</code> / <code class="font-mono text-xs">vmenu.js</code> handle settings; <code class="font-mono text-xs">onboarding.html</code> provides the welcome tour.
+                </p>
             </div>
-            <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
-                <span class="text-amber-600 dark:text-amber-400 font-bold block mb-2">Libraries &amp; Styling</span>
-                <p class="text-slate-600 dark:text-slate-300 font-sans">Powered by <strong>jQuery 3.6.1</strong> (<code class="font-mono text-xs">jquery.min.js</code>) and custom <code class="font-mono text-xs">youtubestyle.css</code>, with automated AMO signing &amp; GitHub Releases CI.</p>
+            <div class="bg-white dark:bg-zinc-900 p-6 rounded-2xl border border-slate-200 dark:border-zinc-800">
+                <div class="text-xs font-mono font-semibold text-amber-600 dark:text-amber-400 mb-2">LIBRARIES &amp; CI</div>
+                <p class="text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
+                    Built with <strong>jQuery 3.6.1</strong> (<code class="font-mono text-xs">jquery.min.js</code>) and custom <code class="font-mono text-xs">youtubestyle.css</code>, released via GitHub Actions with automated AMO signing.
+                </p>
             </div>
         </div>
     </section>
 
     <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 py-10 text-center text-slate-500 text-sm dark:bg-slate-950 dark:border-slate-800 dark:text-slate-400 transition-colors duration-200">
-        <div class="max-w-6xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-4">
-            <p>&copy; 2026 Ugwattu · Open source under <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-900 dark:hover:text-white">GNU GPL v3.0</a> · Fork of <em>youstyle</em>.</p>
+    <footer class="border-t border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#09090b] py-10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-slate-500 dark:text-zinc-400">
+            <div class="flex items-center gap-2.5">
+                <img src="images/youtubesidebar.png" alt="Logo" class="w-5 h-5 object-contain">
+                <span>&copy; 2026 Ugwattu · Fork of <em>youstyle</em> · Licensed under <a href="https://www.gnu.org/licenses/gpl-3.0.txt" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-900 dark:hover:text-white">GNU GPL v3.0</a></span>
+            </div>
             <div class="flex flex-wrap justify-center gap-5">
-                <a href="https://github.com/Ugwattu/youtubesidebar" target="_blank" rel="noopener noreferrer" class="hover:text-slate-900 dark:hover:text-white transition-colors">GitHub Repo</a>
+                <a href="https://github.com/Ugwattu/youtubesidebar" target="_blank" rel="noopener noreferrer" class="hover:text-slate-900 dark:hover:text-white transition-colors">GitHub</a>
+                <a href="https://addons.mozilla.org/firefox/addon/youtubesidebar/" target="_blank" rel="noopener noreferrer" class="hover:text-slate-900 dark:hover:text-white transition-colors">Firefox Add-ons</a>
                 <a href="https://github.com/Ugwattu/youtubesidebar/releases" target="_blank" rel="noopener noreferrer" class="hover:text-slate-900 dark:hover:text-white transition-colors">Releases</a>
-                <a href="https://github.com/Ugwattu/youtubesidebar/issues" target="_blank" rel="noopener noreferrer" class="hover:text-slate-900 dark:hover:text-white transition-colors">Report an Issue</a>
+                <a href="https://github.com/Ugwattu/youtubesidebar/issues" target="_blank" rel="noopener noreferrer" class="hover:text-slate-900 dark:hover:text-white transition-colors">Issues</a>
                 <a href="LICENSE" target="_blank" rel="noopener noreferrer" class="hover:text-slate-900 dark:hover:text-white transition-colors">License</a>
             </div>
         </div>
     </footer>
 
     <!-- Lightbox Modal -->
-    <div id="lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/90 p-4" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption">
-        <button id="lightbox-close" type="button" class="absolute top-4 right-4 text-white/80 hover:text-white bg-slate-800/80 hover:bg-slate-700 rounded-full p-2.5 transition-colors" aria-label="Close preview">
+    <div id="lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 p-4" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption">
+        <button id="lightbox-close" type="button" class="absolute top-4 right-4 text-white/80 hover:text-white bg-zinc-800/80 hover:bg-zinc-700 rounded-full p-2.5 transition-colors" aria-label="Close preview">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
-        <button id="lightbox-prev" type="button" class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 text-white/80 hover:text-white bg-slate-800/80 hover:bg-slate-700 rounded-full p-2.5 transition-colors" aria-label="Previous screenshot">
+        <button id="lightbox-prev" type="button" class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 text-white/80 hover:text-white bg-zinc-800/80 hover:bg-zinc-700 rounded-full p-2.5 transition-colors" aria-label="Previous screenshot">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
         </button>
-        <button id="lightbox-next" type="button" class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 text-white/80 hover:text-white bg-slate-800/80 hover:bg-slate-700 rounded-full p-2.5 transition-colors" aria-label="Next screenshot">
+        <button id="lightbox-next" type="button" class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 text-white/80 hover:text-white bg-zinc-800/80 hover:bg-zinc-700 rounded-full p-2.5 transition-colors" aria-label="Next screenshot">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
         </button>
         <div class="max-w-5xl w-full flex flex-col items-center">
-            <img id="lightbox-img" src="" alt="" class="max-h-[80vh] w-auto max-w-full rounded-xl shadow-2xl border border-slate-700 bg-slate-900">
-            <p id="lightbox-caption" class="mt-4 text-sm sm:text-base font-medium text-slate-200 text-center"></p>
+            <img id="lightbox-img" src="" alt="" class="max-h-[80vh] w-auto max-w-full rounded-xl shadow-2xl border border-zinc-700 bg-zinc-900">
+            <p id="lightbox-caption" class="mt-4 text-sm sm:text-base font-medium text-zinc-200 text-center"></p>
         </div>
     </div>
-
-    <script>
-        // Theme Toggle
-        const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
-        const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
-        const themeToggleBtn = document.getElementById('theme-toggle');
-
-        function updateToggleIcons() {
-            if (document.documentElement.classList.contains('dark')) {
-                themeToggleLightIcon.classList.remove('hidden');
-                themeToggleDarkIcon.classList.add('hidden');
-            } else {
-                themeToggleDarkIcon.classList.remove('hidden');
-                themeToggleLightIcon.classList.add('hidden');
-            }
-        }
-        updateToggleIcons();
-
-        themeToggleBtn.addEventListener('click', function () {
-            if (document.documentElement.classList.contains('dark')) {
-                document.documentElement.classList.remove('dark');
-                try { localStorage.setItem('color-theme', 'light'); } catch (e) {}
-            } else {
-                document.documentElement.classList.add('dark');
-                try { localStorage.setItem('color-theme', 'dark'); } catch (e) {}
-            }
-            updateToggleIcons();
-        });
-
-        // Screenshots Data
-        const screenshots = [
-            { src: 'images/screenshots/01-sidebar-related.png', title: 'Related videos', caption: 'A sidebar next to the player: related videos always in view.', category: 'tabs' },
-            { src: 'images/screenshots/02-info-tab.png', title: 'Info tab', caption: 'Read the full video description without scrolling the page.', category: 'tabs' },
-            { src: 'images/screenshots/03-comments-tab.png', title: 'Comments tab', caption: 'Browse and reply to comments right beside the video.', category: 'tabs' },
-            { src: 'images/screenshots/04-live-chat-tab.png', title: 'Live chat tab', caption: 'Integrated live chat in the same sidebar on streams and premieres.', category: 'tabs' },
-            { src: 'images/screenshots/05-playlist-tab.png', title: 'Playlist tab', caption: 'Your current playlist, always one click away.', category: 'tabs' },
-            { src: 'images/screenshots/06-ab-loop.png', title: 'A-B loop', caption: 'Loop any segment of a video with two draggable progress-bar markers.', category: 'controls' },
-            { src: 'images/screenshots/07-keyboard-shortcuts.png', title: 'Keyboard shortcuts', caption: 'Jump around YouTube with plain-key shortcuts.', category: 'controls' },
-            { src: 'images/screenshots/08-settings-popup.png', title: 'Settings popup', caption: 'Configure sidebar, shortcuts, Hide Shorts, icons, and styles in one click.', category: 'settings' },
-            { src: 'images/screenshots/09-button-styles.png', title: 'Button styles', caption: 'Switch between YouTube-style and Simple flat tab styles.', category: 'settings' }
-        ];
-
-        let activeFilter = 'all';
-        let visibleShots = [...screenshots];
-        let currentIndex = 0;
-
-        const grid = document.getElementById('screenshot-grid');
-        const lightbox = document.getElementById('lightbox');
-        const lightboxImg = document.getElementById('lightbox-img');
-        const lightboxCaption = document.getElementById('lightbox-caption');
-
-        function renderScreenshots() {
-            visibleShots = activeFilter === 'all' ? screenshots : screenshots.filter(s => s.category === activeFilter);
-            grid.innerHTML = visibleShots.map((shot, idx) => `
-                <button type="button" data-idx="${idx}" class="shot-card group text-left bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-md hover:border-red-300 dark:hover:border-red-800 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-500">
-                    <div class="aspect-[16/10] bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                        <img src="${shot.src}" alt="${shot.title}" loading="lazy" class="w-full h-full object-cover object-top group-hover:scale-[1.02] transition-transform duration-200">
-                    </div>
-                    <div class="p-4">
-                        <div class="font-bold text-slate-900 dark:text-white text-sm mb-1">${shot.title}</div>
-                        <div class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${shot.caption}</div>
-                    </div>
-                </button>
-            `).join('');
-
-            grid.querySelectorAll('.shot-card').forEach(btn => {
-                btn.addEventListener('click', () => openLightbox(parseInt(btn.dataset.idx, 10)));
-            });
-        }
-
-        function openLightbox(idx) {
-            currentIndex = idx;
-            const shot = visibleShots[currentIndex];
-            if (!shot) return;
-            lightboxImg.src = shot.src;
-            lightboxImg.alt = shot.title;
-            lightboxCaption.textContent = shot.title + ' — ' + shot.caption;
-            lightbox.classList.remove('hidden');
-            lightbox.classList.add('flex');
-        }
-
-        function closeLightbox() {
-            lightbox.classList.add('hidden');
-            lightbox.classList.remove('flex');
-        }
-
-        function stepLightbox(delta) {
-            if (!visibleShots.length) return;
-            currentIndex = (currentIndex + delta + visibleShots.length) % visibleShots.length;
-            openLightbox(currentIndex);
-        }
-
-        document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
-        document.getElementById('lightbox-prev').addEventListener('click', () => stepLightbox(-1));
-        document.getElementById('lightbox-next').addEventListener('click', () => stepLightbox(1));
-        lightbox.addEventListener('click', (e) => {
-            if (e.target === lightbox) closeLightbox();
-        });
-        document.addEventListener('keydown', (e) => {
-            if (lightbox.classList.contains('hidden')) return;
-            if (e.key === 'Escape') closeLightbox();
-            if (e.key === 'ArrowLeft') stepLightbox(-1);
-            if (e.key === 'ArrowRight') stepLightbox(1);
-        });
-
-        document.querySelectorAll('.shot-filter').forEach(btn => {
-            btn.addEventListener('click', () => {
-                activeFilter = btn.dataset.filter;
-                document.querySelectorAll('.shot-filter').forEach(b => {
-                    b.className = 'shot-filter px-3.5 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 dark:hover:bg-slate-700 transition-colors';
-                });
-                btn.className = 'shot-filter px-3.5 py-1.5 rounded-full text-sm font-semibold bg-red-600 text-white transition-colors';
-                renderScreenshots();
-            });
-        });
-
-        renderScreenshots();
-
-        // Install Tabs
-        const installFirefox = document.getElementById('install-firefox');
-        const installChrome = document.getElementById('install-chrome');
-        document.querySelectorAll('.install-tab').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const isFirefox = btn.dataset.browser === 'firefox';
-                installFirefox.classList.toggle('hidden', !isFirefox);
-                installChrome.classList.toggle('hidden', isFirefox);
-                document.querySelectorAll('.install-tab').forEach(b => {
-                    if (b === btn) {
-                        b.className = isFirefox
-                            ? 'install-tab px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#FF7139] text-white transition-colors'
-                            : 'install-tab px-5 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 text-white transition-colors';
-                    } else {
-                        b.className = 'install-tab px-5 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 transition-colors';
-                    }
-                });
-            });
-        });
-    </script>
+    <script src="script.js" defer></script>
 </body>
 </html>

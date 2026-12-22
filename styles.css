@@ -1,0 +1,39 @@
+html,
+body {
+    overflow-x: hidden;
+}
+
+.hero-grid {
+    background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+    background-size: 36px 36px;
+}
+
+.dark .hero-grid {
+    background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+}
+
+kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.6rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 0.4rem;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.25;
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.12);
+}
+
+details > summary::-webkit-details-marker {
+    display: none;
+}
+
+details[open] .faq-chev {
+    transform: rotate(180deg);
+}
