@@ -104,7 +104,8 @@ const screenshots = [
     { src: 'images/screenshots/06-ab-loop.png', title: 'A-B loop', caption: 'Repeat any segment with two draggable progress-bar markers.', category: 'controls' },
     { src: 'images/screenshots/07-keyboard-shortcuts.png', title: 'Keyboard shortcuts', caption: 'Plain-key navigation that never collides with the browser.', category: 'controls' },
     { src: 'images/screenshots/08-settings-popup.png', title: 'Settings popup', caption: 'Sidebar toggle, Hide Shorts, icons, and styles in one click.', category: 'settings' },
-    { src: 'images/screenshots/09-button-styles.png', title: 'Button styles', caption: 'Switch between YouTube-style and Simple flat themes.', category: 'settings' }
+    { src: 'images/screenshots/09-button-styles.png', title: 'Button styles', caption: 'Choose from the available selected-tab styles.', category: 'settings' },
+    { src: 'images/screenshots/10-onboarding-appearance.png', title: 'Onboarding appearance', caption: 'Preview tab styles and choose the Default or Red selected-tab color.', category: 'settings' }
 ];
 
 let activeFilter = 'all';
@@ -264,3 +265,51 @@ document.querySelectorAll('.install-tab').forEach((btn) => {
         });
     });
 });
+
+
+// Keep the website's release badge and Chromium download in sync with the
+// extension repository. The published GitHub Release is the single source
+// of truth; no website version or ZIP filename needs to be edited per release.
+(async function syncLatestRelease() {
+    const releasesPage = 'https://github.com/Ugwattu/youtubesidebar/releases/latest';
+    const apiUrl = 'https://api.github.com/repos/Ugwattu/youtubesidebar/releases/latest';
+    const versionTargets = [document.getElementById('latest-version'), document.getElementById('latest-release-version')].filter(Boolean);
+    const releaseBadgeLink = document.getElementById('latest-release-link');
+    const downloadLink = document.getElementById('chrome-release-download');
+    const downloadStatus = document.getElementById('release-asset-status');
+
+    try {
+        const response = await fetch(apiUrl, { headers: { Accept: 'application/vnd.github+json' } });
+        if (!response.ok) throw new Error(`GitHub API returned ${response.status}`);
+        const release = await response.json();
+        const tag = typeof release.tag_name === 'string' ? release.tag_name.trim() : '';
+        if (!tag) throw new Error('The latest release did not include a tag name.');
+
+        versionTargets.forEach((node) => { node.textContent = tag; });
+        const releaseUrl = release.html_url || releasesPage;
+        if (releaseBadgeLink) releaseBadgeLink.href = releaseUrl;
+        const zipAsset = (Array.isArray(release.assets) ? release.assets : []).find((asset) =>
+            typeof asset.name === 'string' && /chrome/i.test(asset.name) && /\.zip$/i.test(asset.name) && typeof asset.browser_download_url === 'string'
+        );
+
+        if (downloadLink) {
+            downloadLink.href = zipAsset ? zipAsset.browser_download_url : releaseUrl;
+            downloadLink.textContent = zipAsset ? 'Download the latest Chrome / Edge / Brave ZIP' : 'Open the latest GitHub release';
+        }
+        if (downloadStatus) {
+            downloadStatus.textContent = zipAsset
+                ? `Latest release: ${tag} · asset: ${zipAsset.name}`
+                : `Latest release: ${tag}. Open the release page to see available downloads.`;
+        }
+    } catch (error) {
+        // Keep a working route to the Releases page if the API is unavailable.
+        versionTargets.forEach((node) => { node.textContent = 'Latest release'; });
+        if (releaseBadgeLink) releaseBadgeLink.href = releasesPage;
+        if (downloadLink) {
+            downloadLink.href = releasesPage;
+            downloadLink.textContent = 'Open the latest GitHub release';
+        }
+        if (downloadStatus) downloadStatus.textContent = 'Live release details could not be loaded. Use GitHub Releases to see the current version and downloads.';
+        console.warn('Could not sync latest YouTube Sidebar release metadata:', error);
+    }
+})();
